@@ -89,6 +89,7 @@ class Reply:
     handoff_reason: str = ""
     guardrail: str = ""          # which guardrail fired, for logs and evals
     lead: dict = field(default_factory=dict)
+    usage: dict = field(default_factory=dict)   # tokens used by the model call, for cost tracking
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -144,7 +145,9 @@ class LLM:
             return {"answer": "", "sources": [], "needs_human": True,
                     "handoff_reason": "model declined", "lead": {}}
         text = next(b.text for b in resp.content if b.type == "text")
-        return json.loads(text)
+        out = json.loads(text)
+        out["_usage"] = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens}
+        return out
 
 
 class DemoLLM:
@@ -200,6 +203,7 @@ class SupportAgent:
         except Exception as exc:  # API down, timeout, bad JSON: never leave the customer without a reply
             return Reply(HANDOFF_REPLY, [], True, f"llm error: {type(exc).__name__}", "llm_error", asdict(lead))
 
+        usage = out.get("_usage") or {}
         lead.merge(out.get("lead") or {})
         valid_ids = {c.id for c in hits}
         sources = [s for s in out.get("sources", []) if s in valid_ids] or [hits[0].id]
@@ -208,7 +212,7 @@ class SupportAgent:
         context = "\n".join(c.text for c in hits) + "\n" + question
         if bad := unsupported_numbers(answer, context):
             return Reply(HANDOFF_REPLY, [], True, f"unsupported numbers: {sorted(bad)}",
-                         "number_check", asdict(lead))
+                         "number_check", asdict(lead), usage)
 
         handoff = bool(out.get("needs_human"))
         if any(HANDOFF_MARK in c.text for c in hits if c.id in sources):
@@ -217,4 +221,4 @@ class SupportAgent:
         if handoff and not lead.has_contact:
             answer = (answer + " " if answer else "") + (
                 "A consultant can help with the rest. What's the best phone number or email to reach you?")
-        return Reply(answer, sources, handoff, out.get("handoff_reason", ""), "", asdict(lead))
+        return Reply(answer, sources, handoff, out.get("handoff_reason", ""), "", asdict(lead), usage)
