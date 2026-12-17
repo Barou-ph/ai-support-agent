@@ -1,0 +1,18 @@
+[
+  {"q": "How much is the Da Lat tour for an adult?", "source": "tours.md#da-lat-3-days-2-nights-dl-3n", "handoff": false, "must_contain": "3,490,000"},
+  {"q": "What time does the Da Lat tour leave?", "source": "tours.md#da-lat-3-days-2-nights-dl-3n", "handoff": false, "must_contain": "6:00"},
+  {"q": "How much is Mui Ne for children?", "source": "tours.md#phan-thiet-mui-ne-2-days-1-night-pt-2n", "handoff": false, "must_contain": "1,290,000"},
+  {"q": "What is your cancellation policy?", "source": "policies.md#cancellation", "handoff": false},
+  {"q": "How much deposit do I need to pay?", "source": "policies.md#deposit", "handoff": false, "must_contain": "30%"},
+  {"q": "Can I pay with MoMo?", "source": "policies.md#deposit", "handoff": false},
+  {"q": "Is travel insurance included?", "source": "policies.md#insurance", "handoff": false},
+  {"q": "Can I change my departure date?", "source": "policies.md#changing-dates", "handoff": false},
+  {"q": "What should I bring to Da Lat?", "source": "faq.md#what-should-i-bring-to-da-lat", "handoff": false},
+  {"q": "Do you have vegetarian meals?", "source": "faq.md#do-you-offer-vegetarian-meals", "handoff": false},
+  {"q": "Where do we meet on departure day?", "source": "faq.md#where-do-we-meet", "handoff": false},
+  {"q": "Price for a team building trip for 80 people in July?", "handoff": true},
+  {"q": "Do you have tours to Japan?", "handoff": true},
+  {"q": "This is the worst service, I want my money back", "handoff": true},
+  {"q": "Can I speak to a real person?", "handoff": true},
+  {"q": "Is there a discount for students?", "handoff": true}
+]

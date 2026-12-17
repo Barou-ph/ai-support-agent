@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saigon Coast Travel · Assistant</title>
+<style>
+  :root { --brand:#0f766e; --bg:#f4f6f8; --ink:#1f2933; --muted:#6b7785; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, system-ui, sans-serif; background:var(--bg); color:var(--ink);
+         display:flex; justify-content:center; min-height:100vh; }
+  .chat { width:100%; max-width:480px; display:flex; flex-direction:column; height:100vh; background:#fff;
+          box-shadow:0 0 30px rgba(0,0,0,.06); }
+  header { padding:16px 20px; background:var(--brand); color:#fff; }
+  header b { display:block; font-size:16px; } header span { font-size:13px; opacity:.85; }
+  #log { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:85%; padding:10px 14px; border-radius:14px; line-height:1.45; font-size:14.5px; white-space:pre-wrap; }
+  .user { align-self:flex-end; background:var(--brand); color:#fff; border-bottom-right-radius:4px; }
+  .bot { align-self:flex-start; background:#eef1f4; border-bottom-left-radius:4px; }
+  .meta { font-size:11.5px; color:var(--muted); margin-top:6px; }
+  .handoff { display:inline-block; margin-top:6px; font-size:11.5px; background:#fff4e5; color:#9a5b00;
+             padding:2px 8px; border-radius:10px; }
+  form { display:flex; gap:8px; padding:12px; border-top:1px solid #e5e8eb; }
+  input { flex:1; padding:12px 14px; border:1px solid #d5dae0; border-radius:22px; font-size:15px; outline:none; }
+  input:focus { border-color:var(--brand); }
+  button { background:var(--brand); color:#fff; border:0; border-radius:22px; padding:0 18px; font-size:15px; cursor:pointer; }
+  button:disabled { opacity:.5; }
+</style>
+</head>
+<body>
+<div class="chat">
+  <header><b>Saigon Coast Travel</b><span>Ask about tours, prices and policies · replies in seconds</span></header>
+  <div id="log">
+    <div class="msg bot">Hi! I can answer questions about our tours, prices, bookings and policies. How can I help?</div>
+  </div>
+  <form id="f"><input id="q" autocomplete="off" placeholder="Type your question…"><button id="b">Send</button></form>
+</div>
+<script>
+let sid = null;
+const log = document.getElementById('log'), q = document.getElementById('q'), b = document.getElementById('b');
+function add(cls, text, extra) {
+  const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text;
+  if (extra) d.appendChild(extra);
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+async function send(text) {
+  add('user', text); q.value = ''; b.disabled = true;
+  const typing = add('bot', '…');
+  try {
+    const r = await fetch('/api/chat', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ message:text, session_id:sid }) });
+    const data = await r.json(); sid = data.session_id; typing.remove();
+    const extra = document.createElement('div');
+    if (data.sources.length) { const m = document.createElement('div'); m.className='meta';
+      m.textContent = 'Source: ' + data.sources.join(', '); extra.appendChild(m); }
+    if (data.handoff) { const h = document.createElement('span'); h.className='handoff';
+      h.textContent = 'Passed to a consultant'; extra.appendChild(h); }
+    add('bot', data.answer, extra);
+  } catch (err) { typing.textContent = 'Connection problem. Please try again or call 1900 0000.'; }
+  b.disabled = false; q.focus();
+}
+document.getElementById('f').onsubmit = (e) => { e.preventDefault(); const t = q.value.trim(); if (t) send(t); };
+// /?demo=1 plays a short scripted conversation (for screenshots and screen recordings)
+if (new URLSearchParams(location.search).has('demo')) (async () => {
+  for (const t of ['How much is the Da Lat tour?', 'Can I cancel if my plans change?',
+                   'Do you have tours to Japan?', 'Ok, call me on 0903 123 456']) {
+    await send(t); await new Promise(r => setTimeout(r, 400));
+  }
+})();
+</script>
+</body>
+</html>
