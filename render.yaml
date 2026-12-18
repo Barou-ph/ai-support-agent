@@ -1,0 +1,34 @@
+# One-click deploy: https://render.com/deploy?repo=https://github.com/barou-ph/ai-support-agent
+services:
+  - type: web
+    name: ai-support-agent
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ANTHROPIC_API_KEY      # leave empty for free demo mode
+        sync: false
+      - key: CLAUDE_MODEL
+        value: claude-opus-5-5
+      - key: VOYAGE_API_KEY         # turns on hybrid (BM25 + vector) retrieval
+        sync: false
+      - key: N8N_WEBHOOK_URL
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_SECRET
+        generateValue: true
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        generateValue: true
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: HUBSPOT_TOKEN
+        sync: false
+      - key: AIRTABLE_TOKEN
+        sync: false
+      - key: AIRTABLE_BASE_ID
+        sync: false

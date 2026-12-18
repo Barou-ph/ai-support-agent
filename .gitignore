@@ -4,3 +4,4 @@ __pycache__/
 outbox.jsonl
 output/
 examples/clips/
+docs/.cache/
